@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1a5a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Manhwas">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233a1f6e'/%3E%3Cpath d='M32 8 50 28 32 56 14 28Z M32 16 22 28.5 32 46 42 28.5Z' fill='%23ff7be3' fill-rule='evenodd'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%233a1f6e'/%3E%3Cpath d='M32 8 50 28 32 56 14 28Z M32 16 22 28.5 32 46 42 28.5Z' fill='%23ff7be3' fill-rule='evenodd'/%3E%3C/svg%3E">
+<title>Meus Manhwas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --text:#f3ecff; --muted:#bfaedb; --dim:#8f7fb0;
+    --glass:rgba(22,12,46,.55); --glass2:rgba(40,22,78,.6); --line:rgba(255,255,255,.12);
+    --pink:#ff5fd2; --violet:#a66bff; --glow:0 0 18px rgba(255,95,210,.45);
+  }
+  *{box-sizing:border-box}
+  html{background:#1a1440}
+  body{
+    margin:0;min-height:100vh;color:var(--text);font-family:Outfit,system-ui,sans-serif;font-weight:400;
+    background:
+      radial-gradient(900px 500px at 85% 10%, rgba(255,95,210,.18), transparent 60%),
+      radial-gradient(700px 500px at 0% 0%, rgba(176,50,150,.55), transparent 60%),
+      linear-gradient(105deg,#7c2378 0%,#4d2479 40%,#2b2260 70%,#1a1640 100%);
+    background-attachment:fixed;
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  .hidden{display:none!important}
+  .display{font-family:"Bebas Neue",Outfit,sans-serif;font-weight:400;letter-spacing:.06em}
+
+  /* ---------- navegação ---------- */
+  header{position:sticky;top:0;z-index:10;background:rgba(26,16,58,.6);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .bar{max-width:1200px;margin:auto;padding:14px 20px;display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;font-size:22px}
+  .logo svg{filter:drop-shadow(0 0 6px var(--pink))}
+  .people{display:flex;gap:26px}
+  .people button{background:none;border:0;cursor:pointer;font-size:20px;color:var(--muted);padding:4px 0;position:relative}
+  .people button.on{color:#fff;text-shadow:0 0 10px var(--pink)}
+  .people button.on::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--pink);box-shadow:var(--glow)}
+  .people small{font-family:Outfit;font-size:10px;letter-spacing:.05em;opacity:.7;margin-left:4px}
+  .spacer{flex:1}
+  .who{color:var(--dim);font-size:13px}
+
+  .btn{background:transparent;border:1px solid rgba(255,255,255,.55);color:#fff;padding:9px 18px;border-radius:4px;cursor:pointer;
+       font-family:"Bebas Neue",Outfit;letter-spacing:.12em;font-size:16px;transition:.15s}
+  .btn:hover{border-color:var(--pink);box-shadow:var(--glow);color:#fff}
+  .btn.solid{background:linear-gradient(90deg,#d63fb5,#8f4dff);border-color:transparent}
+  .btn.danger{border-color:#ff4d6d;color:#ff8fa3}
+  .btn.small{padding:6px 12px;font-size:14px}
+
+  /* ---------- hero ---------- */
+  .hero{max-width:1200px;margin:auto;padding:46px 20px 20px;display:flex;align-items:center;gap:30px}
+  .hero-text{flex:1;min-width:0}
+  .hero h1{margin:0;font-size:clamp(48px,7vw,84px);line-height:.9;letter-spacing:.08em;text-shadow:0 0 30px rgba(255,95,210,.35)}
+  .hero h2{margin:6px 0 0;font-family:Outfit;font-weight:300;font-size:clamp(18px,2.6vw,28px);letter-spacing:.35em;text-transform:uppercase;color:var(--muted)}
+  .stats{display:flex;gap:30px;margin:26px 0 22px;flex-wrap:wrap}
+  .stat b{display:block;font-family:"Bebas Neue";font-size:36px;font-weight:400;letter-spacing:.05em;line-height:1}
+  .stat span{font-size:12px;text-transform:uppercase;letter-spacing:.15em;color:var(--dim)}
+  .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+  .hero-art{width:340px;flex-shrink:0}
+  .readonly-note{display:inline-block;margin-top:14px;font-size:13px;color:var(--muted);border:1px dashed var(--line);padding:6px 12px;border-radius:4px}
+
+  main{max-width:1200px;margin:auto;padding:10px 20px 60px}
+
+  /* sub-abas */
+  .views{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px}
+  .views button{background:none;border:0;padding:10px 18px;cursor:pointer;color:var(--muted);font-family:"Bebas Neue";font-size:20px;letter-spacing:.12em;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .views button.on{color:#fff;border-color:var(--pink);text-shadow:0 0 10px var(--pink)}
+
+  /* filtros */
+  .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+  .chip{background:var(--glass);border:1px solid var(--line);padding:6px 14px;border-radius:999px;cursor:pointer;font-size:13px;color:var(--muted);backdrop-filter:blur(6px)}
+  .chip.on{color:#fff;border-color:var(--pink);box-shadow:var(--glow)}
+  .chip i{font-style:normal;opacity:.6;margin-left:5px}
+  .search{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:7px 16px;min-width:200px;flex:1;max-width:300px;outline:none}
+  .search:focus{border-color:var(--pink)}
+
+  /* catálogo */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:18px}
+  .card{background:var(--glass);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;transition:.18s;backdrop-filter:blur(8px)}
+  .card:hover{transform:translateY(-4px);border-color:rgba(255,95,210,.7);box-shadow:0 8px 30px rgba(255,95,210,.25)}
+  .cover{position:relative;aspect-ratio:2/3;background:linear-gradient(145deg,#4a2a86,#7c2378);display:flex;align-items:center;justify-content:center;font-family:"Bebas Neue";font-size:42px;color:#ffffff40}
+  .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .cover::after{content:"";position:absolute;inset:auto 0 0 0;height:40%;background:linear-gradient(transparent,rgba(20,10,40,.85))}
+  .badge{position:absolute;z-index:1;top:8px;left:8px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:3px;color:#120a24;text-transform:uppercase;letter-spacing:.1em}
+  .tierbadge{position:absolute;z-index:1;top:8px;right:8px;font-family:"Bebas Neue";font-size:15px;letter-spacing:.06em;padding:1px 7px;border-radius:3px;color:#120a24;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .info{padding:10px 12px 12px}
+  .title{font-weight:600;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+  .prog{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--muted)}
+  .plus{background:transparent;border:1px solid var(--line);border-radius:4px;width:34px;height:26px;cursor:pointer;font-weight:700;font-size:12px}
+  .plus:hover{border-color:var(--pink);color:var(--pink);box-shadow:var(--glow)}
+  .pbar{height:3px;background:rgba(255,255,255,.1);border-radius:3px;margin-top:7px;overflow:hidden}
+  .pbar div{height:100%;background:linear-gradient(90deg,#ff5fd2,#a66bff);box-shadow:0 0 8px #ff5fd2}
+  .empty{color:var(--muted);text-align:center;padding:60px 0;grid-column:1/-1}
+
+  /* tier list */
+  .tier-row{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px;min-height:122px;background:var(--glass);backdrop-filter:blur(8px)}
+  .tier-row.over{border-color:var(--pink);box-shadow:var(--glow)}
+  .tier-label{width:160px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;gap:6px;word-break:break-word;font-family:"Bebas Neue";font-size:24px;letter-spacing:.06em;color:#140a26}
+  .tier-label button{background:#0002;border:0;border-radius:3px;padding:2px 9px;cursor:pointer;font-family:Outfit;font-size:11px;color:#140a26}
+  .tier-items{display:flex;flex-wrap:wrap;gap:8px;padding:10px;flex:1;align-content:flex-start}
+  .thumb{width:70px;aspect-ratio:2/3;border-radius:5px;overflow:hidden;position:relative;cursor:pointer;background:linear-gradient(145deg,#4a2a86,#7c2378);display:flex;align-items:center;justify-content:center;font-size:10px;text-align:center;padding:4px;color:var(--muted);transition:.15s}
+  .thumb:hover{box-shadow:var(--glow)}
+  .thumb[draggable=true]{cursor:grab}
+  .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .tier-hint{color:var(--muted);font-size:13px}
+
+  /* modais */
+  dialog{background:linear-gradient(160deg,#2b1858,#1c1440);color:var(--text);border:1px solid rgba(255,95,210,.35);border-radius:12px;padding:0;width:min(580px,94vw);box-shadow:0 0 50px rgba(255,95,210,.2)}
+  dialog::backdrop{background:rgba(10,4,24,.7);backdrop-filter:blur(3px)}
+  .mhead{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-family:"Bebas Neue";font-size:24px;letter-spacing:.1em}
+  .mhead button{background:none;border:0;font-size:24px;cursor:pointer;color:var(--muted)}
+  fieldset{border:0;margin:0;padding:0;min-width:0}
+  .mbody{padding:16px 20px;display:grid;gap:12px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  label{font-size:12px;color:var(--muted);display:grid;gap:5px;text-transform:uppercase;letter-spacing:.08em}
+  .f{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:6px;padding:9px 11px;width:100%;outline:none;text-transform:none;letter-spacing:0}
+  .f:focus{border-color:var(--pink)}
+  select.f option{background:#2b1858}
+  .mfoot{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+  .mfoot .left{margin-right:auto}
+  .edit-top{display:flex;gap:14px}
+  .preview{width:100px;flex-shrink:0;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+  .preview img{width:100%;height:100%;object-fit:cover}
+  .edit-top .fields{flex:1;display:grid;gap:10px;align-content:start}
+  .results{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+  .res{cursor:pointer;font-size:11px;color:var(--muted)}
+  .res img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:5px;display:block;margin-bottom:3px;border:1px solid transparent}
+  .res:hover img{border-color:var(--pink);box-shadow:var(--glow)}
+
+  /* login */
+  .center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .lbox{background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:12px;padding:34px;width:min(380px,100%);display:grid;gap:12px;box-shadow:0 0 60px rgba(255,95,210,.15)}
+  .lbox h1{margin:0;font-size:46px;line-height:.9;letter-spacing:.08em}
+  .lbox p{margin:0 0 10px;color:var(--muted);letter-spacing:.3em;text-transform:uppercase;font-size:13px;font-weight:300}
+  .err{color:#ff8fa3;font-size:13px;min-height:16px}
+  .note{font-size:12px;color:var(--dim);text-align:center;padding:0 20px 30px}
+
+  /* ---------- celular ---------- */
+  @media (max-width:760px){
+    .bar{padding:10px 14px;gap:10px 14px}
+    .logo{font-size:19px}
+    .logo svg{width:16px;height:22px}
+    .who{display:none}
+    .people{order:3;width:100%;gap:0;background:rgba(0,0,0,.2);border-radius:8px;padding:3px}
+    .people button{flex:1;padding:8px 0;border-radius:6px;font-size:18px}
+    .people button.on{background:rgba(255,95,210,.18)}
+    .people button.on::after{display:none}
+
+    .hero-art{display:none}
+    .hero{padding:22px 14px 8px}
+    .hero h1{font-size:52px}
+    .hero h2{font-size:13px;letter-spacing:.28em}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0 16px}
+    .stat{background:var(--glass);border:1px solid var(--line);border-radius:8px;padding:10px 4px;text-align:center}
+    .stat b{font-size:26px}
+    .stat span{font-size:9px;letter-spacing:.08em}
+    .hero-actions .btn{width:100%;padding:13px}
+
+    main{padding:6px 14px 90px}
+    .views{position:sticky;top:96px;z-index:8;background:rgba(30,20,66,.92);backdrop-filter:blur(10px);margin:0 -14px 14px;padding:0 14px}
+    .views button{flex:1;font-size:18px;padding:12px 0}
+
+    .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px 14px;padding:0 14px 2px}
+    .filters::-webkit-scrollbar{display:none}
+    .chip{flex-shrink:0;padding:8px 14px}
+    #filters .spacer{display:none}
+    .search{position:fixed;left:14px;right:14px;bottom:14px;max-width:none;min-width:0;z-index:9;padding:13px 18px;font-size:16px;
+            background:rgba(30,18,64,.92);backdrop-filter:blur(10px);box-shadow:0 6px 30px rgba(0,0,0,.5)}
+    #vTiers .filters{flex-wrap:wrap}
+
+    .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+    .card:hover{transform:none}
+    .info{padding:9px 10px 11px}
+    .plus{width:44px;height:32px;font-size:13px}
+
+    .tier-row{min-height:100px}
+    .tier-label{width:84px;font-size:17px;padding:6px}
+    .tier-items{padding:8px;gap:6px}
+    .thumb{width:calc((100vw - 28px - 84px - 16px - 18px) / 4);min-width:48px}
+
+    /* modal vira "gaveta" de baixo */
+    dialog{width:100vw;max-width:100vw;max-height:92vh;margin:auto 0 0;border-radius:16px 16px 0 0;border-bottom:0}
+    dialog form{display:flex;flex-direction:column;max-height:92vh}
+    dialog fieldset,dialog .mbody{overflow-y:auto}
+    .mfoot{padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+    .mfoot .btn{flex:1;padding:12px}
+    .mfoot .left{flex:0 0 auto}
+    .row{grid-template-columns:1fr}
+    .f{font-size:16px;padding:11px 12px}   /* evita o zoom automático do iPhone */
+    .edit-top .preview{width:84px}
+    .results{grid-template-columns:repeat(4,1fr)}
+  }
+  @media (max-width:380px){
+    .grid{gap:9px}
+    .hero h1{font-size:44px}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="center hidden">
+  <form class="lbox" id="loginForm">
+    <h1 class="display">MEUS MANHWAS</h1>
+    <p>Biblioteca</p>
+    <input class="f" type="text" id="lEmail" placeholder="Usuário (ex: ybats)" required autocomplete="username" autocapitalize="none">
+    <input class="f" type="password" id="lPass" placeholder="Senha" required autocomplete="current-password">
+    <div class="err" id="lErr"></div>
+    <button class="btn solid" type="submit">ENTRAR</button>
+  </form>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header>
+    <div class="bar">
+      <div class="logo display">
+        <svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><path d="M11 0 22 12 11 30 0 12Z M11 5 4 12.5 11 24 18 12.5Z" fill="#fff" fill-rule="evenodd"/></svg>
+        MEUS MANHWAS
+      </div>
+      <nav class="people display" id="people"></nav>
+      <div class="spacer"></div>
+      <span class="who" id="who"></span>
+      <button class="btn small hidden" id="logoutBtn">SAIR</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-text">
+      <h1 class="display" id="heroName">BIBLIOTECA</h1>
+      <h2>Biblioteca de manhwas</h2>
+      <div class="stats" id="stats"></div>
+      <div class="hero-actions" id="heroActions">
+        <button class="btn solid" id="addBtn">+ ADICIONAR MANHWA</button>
+      </div>
+      <div class="readonly-note hidden" id="roNote"></div>
+    </div>
+    <svg class="hero-art" viewBox="0 0 340 330" aria-hidden="true">
+      <defs>
+        <linearGradient id="gTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b3a9e"/><stop offset="1" stop-color="#3a1c66"/></linearGradient>
+        <linearGradient id="gL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1a6b"/><stop offset="1" stop-color="#22103f"/></linearGradient>
+        <linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c1452"/><stop offset="1" stop-color="#180b30"/></linearGradient>
+        <filter id="neon" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="spark" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <g id="cube">
+          <polygon points="0,-60 52,-30 0,0 -52,-30" fill="url(#gTop)"/>
+          <polygon points="-52,-30 0,0 0,60 -52,30" fill="url(#gL)"/>
+          <polygon points="0,0 52,-30 52,30 0,60" fill="url(#gR)"/>
+          <g fill="none" stroke="#ff7be3" stroke-width="2" stroke-linejoin="round" filter="url(#neon)">
+            <polygon points="0,-60 52,-30 52,30 0,60 -52,30 -52,-30"/>
+            <polyline points="-52,-30 0,0 52,-30"/><line x1="0" y1="0" x2="0" y2="60"/>
+          </g>
+        </g>
+        <path id="star" d="M0 -16 L2.2 -2.2 L16 0 L2.2 2.2 L0 16 L-2.2 2.2 L-16 0 L-2.2 -2.2Z" fill="#fff"/>
+      </defs>
+      <use href="#cube" transform="translate(205 85) rotate(12)"/>
+      <use href="#cube" transform="translate(125 175) rotate(-8) scale(.92)"/>
+      <use href="#cube" transform="translate(220 238) rotate(4) scale(1.05)"/>
+      <g filter="url(#spark)">
+        <use href="#star" transform="translate(178 40)"/>
+        <use href="#star" transform="translate(258 70) scale(.7)"/>
+        <use href="#star" transform="translate(82 150) scale(.6)"/>
+        <use href="#star" transform="translate(172 205) scale(.8)"/>
+        <use href="#star" transform="translate(280 205) scale(1.1)"/>
+        <use href="#star" transform="translate(165 300) scale(.7)"/>
+        <use href="#star" transform="translate(290 300) scale(.9)"/>
+      </g>
+    </svg>
+  </section>
+
+  <main>
+    <div class="views">
+      <button data-view="catalogo" class="on">CATÁLOGO</button>
+      <button data-view="tiers">TIER LIST</button>
+    </div>
+
+    <section id="vCatalogo">
+      <div class="filters" id="filters"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section id="vTiers" class="hidden">
+      <div class="filters">
+        <div class="tier-hint" id="tierHint">Arraste as capas entre as categorias (no celular, toque na capa e escolha a categoria).</div>
+        <div class="spacer"></div>
+        <button class="btn small" id="addTierBtn">+ NOVA CATEGORIA</button>
+      </div>
+      <div id="tierBoard"></div>
+    </section>
+  </main>
+  <div class="note" id="modeNote"></div>
+</div>
+
+<!-- MODAL MANHWA -->
+<dialog id="mDialog">
+  <form method="dialog" id="mForm">
+    <div class="mhead"><span id="mTitle">ADICIONAR MANHWA</span><button type="button" data-close>×</button></div>
+    <fieldset id="mFields">
+      <div class="mbody">
+        <label id="searchBox">Buscar no AniList (preenche capa e capítulos)
+          <div style="display:flex;gap:8px">
+            <input class="f" id="sTerm" placeholder="Ex: Solo Leveling">
+            <button type="button" class="btn small" id="sBtn">BUSCAR</button>
+          </div>
+        </label>
+        <div class="results" id="sResults"></div>
+
+        <div class="edit-top">
+          <div class="preview" id="mPreview"></div>
+          <div class="fields">
+            <label>Nome<input class="f" id="fTitle" required></label>
+            <label>Link da capa (URL da imagem)<input class="f" id="fCover" placeholder="https://..."></label>
+          </div>
+        </div>
+        <div class="row">
+          <label>Capítulo atual<input class="f" type="number" min="0" id="fChapter"></label>
+          <label>Total de capítulos<input class="f" type="number" min="0" id="fTotal" placeholder="vazio = em lançamento"></label>
+        </div>
+        <div class="row">
+          <label>Status<select class="f" id="fStatus"></select></label>
+          <label>Categoria (tier)<select class="f" id="fTier"></select></label>
+        </div>
+        <label>Anotações<textarea class="f" id="fNotes" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <div class="mfoot">
+      <button type="button" class="btn danger left hidden" id="mDelete">EXCLUIR</button>
+      <button type="button" class="btn" data-close id="mCancel">CANCELAR</button>
+      <button type="submit" class="btn solid" id="mSave">SALVAR</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- MODAL CATEGORIA -->
+<dialog id="tDialog">
+  <form method="dialog" id="tForm">
+    <div class="mhead"><span id="tTitle">CATEGORIA</span><button type="button" data-close>×</button></div>
+    <div class="mbody">
+      <label>Nome<input class="f" id="tName" required placeholder="Ex: S+"></label>
+      <div class="row">
+        <label>Cor<input class="f" type="color" id="tColor" style="height:42px;padding:4px"></label>
+        <label>Posição (1 = topo)<input class="f" type="number" min="1" id="tPos"></label>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button type="button" class="btn danger left hidden" id="tDelete">EXCLUIR</button>
+      <button type="button" class="btn" data-close>CANCELAR</button>
+      <button type="submit" class="btn solid">SALVAR</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- MODAL NOME (primeiro acesso) -->
+<dialog id="nDialog">
+  <form method="dialog" id="nForm">
+    <div class="mhead"><span>BEM-VINDO!</span></div>
+    <div class="mbody">
+      <label>Como seu nome deve aparecer na aba?<input class="f" id="nName" required maxlength="20" placeholder="Ex: yBats"></label>
+    </div>
+    <div class="mfoot"><button type="submit" class="btn solid">CONTINUAR</button></div>
+  </form>
+</dialog>
+
+<script type="module">
+/* ================================================================
+   CONFIGURAÇÃO DO SUPABASE
+   ================================================================ */
+const SUPABASE_URL = "https://mvqyepcmrohrcufddtrc.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_ggIx97iQWTPEYzTan4r6_g_6gs0VFsp";
+/* ================================================================ */
+
+const STATUS = {
+  lendo:      { label: "Lendo",      color: "#5ad1ff" },
+  acumulando: { label: "Acumulando", color: "#c9a4ff" },
+  hiato:      { label: "Em hiato",   color: "#ffc857" },
+  dropado:    { label: "Dropado",    color: "#ff6b8b" },
+  completo:   { label: "Completo",   color: "#5df2b0" },
+};
+const DEFAULT_TIERS = [
+  { name: "S+", color: "#ff7be3" },
+  { name: "Com potencial", color: "#c9a4ff" },
+  { name: "Bom pra passar o tempo", color: "#7fd8ff" },
+];
+const PALETTE = ["#ff7be3","#ff9fb2","#ffc857","#5df2b0","#7fd8ff","#c9a4ff","#f5a3ff"];
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const uid = () => crypto.randomUUID();
+const initials = (t) => (t || "?").split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+
+/* ---------------- Dados ---------------- */
+const cloud = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
+let sb = null, user = null;
+
+const LOCAL_PROFILES = [{ user_id: "ybats", name: "yBats" }, { user_id: "cleitin", name: "Cleitin" }];
+const local = {
+  key: "manhwas-data-v2",
+  read() { try { return JSON.parse(localStorage.getItem(this.key)) || { manhwas: [], tiers: [] }; } catch { return { manhwas: [], tiers: [] }; } },
+  write(d) { try { localStorage.setItem(this.key, JSON.stringify({ manhwas: d.manhwas, tiers: d.tiers })); } catch {} },
+};
+
+const store = {
+  async load() {
+    if (!cloud) return { ...local.read(), profiles: LOCAL_PROFILES };
+    const [m, t, p] = await Promise.all([
+      sb.from("manhwas").select("*"),
+      sb.from("tiers").select("*"),
+      sb.from("profiles").select("*"),
+    ]);
+    for (const r of [m, t, p]) if (r.error) throw r.error;
+    return { manhwas: m.data, tiers: t.data, profiles: p.data };
+  },
+  async save(table, row) {
+    if (!cloud) { local.write(data); return true; }
+    const { error } = await sb.from(table).upsert(row);
+    if (error) { alert("Erro ao salvar: " + error.message); return false; }
+    return true;
+  },
+  async remove(table, id) {
+    if (!cloud) { local.write(data); return; }
+    const { error } = await sb.from(table).delete().eq("id", id);
+    if (error) alert("Erro ao excluir: " + error.message);
+  },
+};
+
+/* ---------------- Estado ---------------- */
+let data = { manhwas: [], tiers: [], profiles: [] };
+let viewing = null;        // user_id da aba aberta
+let filter = "todos", query = "", editing = null, editingTier = null;
+
+const canEdit = () => !cloud || (user && viewing === user.id);
+const myManhwas = () => data.manhwas.filter(m => m.user_id === viewing);
+const myTiers = () => data.tiers.filter(t => t.user_id === viewing).sort((a, b) => a.position - b.position);
+const tierById = (id) => data.tiers.find(t => t.id === id);
+const profileName = (id) => data.profiles.find(p => p.user_id === id)?.name || "?";
+
+async function seedTiers(ownerId) {
+  if (data.tiers.some(t => t.user_id === ownerId)) return;
+  const created = DEFAULT_TIERS.map((t, i) => ({ id: uid(), user_id: ownerId, name: t.name, color: t.color, position: i }));
+  data.tiers.push(...created);
+  for (const t of created) await store.save("tiers", t);
+}
+
+async function start() {
+  data = await store.load();
+
+  if (cloud) {
+    if (!data.profiles.some(p => p.user_id === user.id)) {
+      const name = await askName();
+      const p = { user_id: user.id, name };
+      if (await store.save("profiles", p)) data.profiles.push(p);
+    }
+    await seedTiers(user.id);
+    viewing = user.id;
+  } else {
+    for (const p of LOCAL_PROFILES) await seedTiers(p.user_id);
+    viewing = LOCAL_PROFILES[0].user_id;
+  }
+
+  $("#login").classList.add("hidden");
+  $("#app").classList.remove("hidden");
+  $("#modeNote").textContent = cloud ? "" : "Modo local: os dados ficam só neste navegador.";
+  render();
+}
+
+function askName() {
+  return new Promise(resolve => {
+    const d = $("#nDialog");
+    d.addEventListener("cancel", e => e.preventDefault());
+    $("#nForm").onsubmit = (e) => { e.preventDefault(); const v = $("#nName").value.trim(); if (v) { d.close(); resolve(v); } };
+    d.showModal();
+  });
+}
+
+/* ---------------- Render ---------------- */
+function render() { renderPeople(); renderHero(); renderFilters(); renderGrid(); renderTiers(); }
+
+function renderPeople() {
+  const list = [...data.profiles].sort((a, b) => a.name.localeCompare(b.name));
+  $("#people").innerHTML = list.map(p =>
+    `<button data-person="${esc(p.user_id)}" class="${p.user_id === viewing ? "on" : ""}">${esc(p.name.toUpperCase())}${cloud && user && p.user_id === user.id ? "<small>(você)</small>" : ""}</button>`
+  ).join("");
+}
+
+function renderHero() {
+  const list = myManhwas();
+  const name = profileName(viewing);
+  $("#heroName").textContent = name.toUpperCase();
+  const n = (s) => list.filter(m => m.status === s).length;
+  const caps = list.reduce((a, m) => a + (Number(m.chapter) || 0), 0);
+  $("#stats").innerHTML = [
+    [list.length, "Manhwas"], [n("lendo"), "Lendo"], [n("completo"), "Completos"], [caps.toLocaleString("pt-BR"), "Capítulos lidos"],
+  ].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+
+  const ed = canEdit();
+  $("#heroActions").classList.toggle("hidden", !ed);
+  $("#addTierBtn").classList.toggle("hidden", !ed);
+  $("#roNote").classList.toggle("hidden", ed);
+  $("#roNote").textContent = `Você está vendo a lista de ${name}. Só ${name} pode editar.`;
+  $("#tierHint").classList.toggle("hidden", !ed);
+}
+
+function renderFilters() {
+  const list = myManhwas();
+  const count = (k) => k === "todos" ? list.length : list.filter(m => m.status === k).length;
+  const chips = [["todos", "Todos"], ...Object.entries(STATUS).map(([k, v]) => [k, v.label])];
+  $("#filters").innerHTML =
+    chips.map(([k, l]) => `<button class="chip ${filter === k ? "on" : ""}" data-filter="${k}">${l}<i>${count(k)}</i></button>`).join("") +
+    `<div class="spacer"></div><input class="search" id="search" placeholder="Buscar..." value="${esc(query)}">`;
+  $("#search").oninput = (e) => { query = e.target.value; renderGrid(); };
+}
+
+const imgTag = (url) => url ? `<img src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
+
+function renderGrid() {
+  const q = query.trim().toLowerCase();
+  const all = myManhwas();
+  const list = all
+    .filter(m => (filter === "todos" || m.status === filter) && m.title.toLowerCase().includes(q))
+    .sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || ""));
+  if (!list.length) {
+    $("#grid").innerHTML = `<div class="empty">${all.length ? "Nada aqui com esse filtro." : canEdit() ? "Nenhum manhwa ainda. Clique em <b>+ ADICIONAR MANHWA</b>." : "Essa lista ainda está vazia."}</div>`;
+    return;
+  }
+  const ed = canEdit();
+  $("#grid").innerHTML = list.map(m => {
+    const st = STATUS[m.status] || STATUS.lendo;
+    const tier = tierById(m.tier_id);
+    const pct = m.total_chapters ? Math.min(100, (m.chapter / m.total_chapters) * 100) : 0;
+    return `<div class="card" data-id="${m.id}">
+      <div class="cover">${esc(initials(m.title))}${imgTag(m.cover_url)}
+        <span class="badge" style="background:${st.color}">${st.label}</span>
+        ${tier ? `<span class="tierbadge" style="background:${esc(tier.color)}">${esc(tier.name)}</span>` : ""}
+      </div>
+      <div class="info">
+        <div class="title">${esc(m.title)}</div>
+        <div class="prog"><span>Cap ${m.chapter ?? 0}${m.total_chapters ? " / " + m.total_chapters : ""}</span>
+          ${ed ? `<button class="plus" data-plus="${m.id}" title="+1 capítulo">+1</button>` : ""}</div>
+        <div class="pbar"><div style="width:${pct}%"></div></div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderTiers() {
+  const ed = canEdit();
+  const rows = [...myTiers(), { id: null, name: "Sem categoria", color: "rgba(255,255,255,.12)" }];
+  const list = myManhwas();
+  $("#tierBoard").innerHTML = rows.map(t => {
+    const items = list.filter(m => (m.tier_id || null) === t.id);
+    return `<div class="tier-row" data-tier="${t.id ?? ""}">
+      <div class="tier-label" style="background:${esc(t.color)}${t.id ? "" : ";color:var(--muted)"}">
+        <span>${esc(t.name)}</span>
+        ${t.id && ed ? `<button data-edit-tier="${t.id}">editar</button>` : ""}
+      </div>
+      <div class="tier-items">
+        ${items.map(m => `<div class="thumb" ${ed ? 'draggable="true"' : ""} data-id="${m.id}" title="${esc(m.title)}">${esc(m.title)}${imgTag(m.cover_url)}</div>`).join("")}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+/* ---------------- Navegação ---------------- */
+$("#people").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-person]");
+  if (!b) return;
+  viewing = b.dataset.person; filter = "todos"; query = "";
+  render();
+});
+document.querySelectorAll(".views button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".views button").forEach(x => x.classList.toggle("on", x === b));
+  $("#vCatalogo").classList.toggle("hidden", b.dataset.view !== "catalogo");
+  $("#vTiers").classList.toggle("hidden", b.dataset.view !== "tiers");
+});
+$("#filters").addEventListener("click", (e) => {
+  const c = e.target.closest("[data-filter]");
+  if (c) { filter = c.dataset.filter; renderFilters(); renderGrid(); }
+});
+
+/* ---------------- Catálogo ---------------- */
+$("#grid").addEventListener("click", async (e) => {
+  const plus = e.target.closest("[data-plus]");
+  if (plus) {
+    e.stopPropagation();
+    const m = data.manhwas.find(x => x.id === plus.dataset.plus);
+    m.chapter = (Number(m.chapter) || 0) + 1;
+    if (m.total_chapters && m.chapter >= m.total_chapters && m.status === "lendo") m.status = "completo";
+    m.updated_at = new Date().toISOString();
+    await store.save("manhwas", m);
+    render();
+    return;
+  }
+  const card = e.target.closest(".card");
+  if (card) openManhwa(data.manhwas.find(x => x.id === card.dataset.id));
+});
+$("#addBtn").onclick = () => openManhwa(null);
+
+/* ---------------- Modal manhwa ---------------- */
+$("#fStatus").innerHTML = Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("");
+const setPreview = (url) => { $("#mPreview").innerHTML = imgTag(url); };
+
+function openManhwa(m) {
+  const ed = canEdit();
+  editing = m;
+  $("#mTitle").textContent = !ed ? "DETALHES" : m ? "EDITAR MANHWA" : "ADICIONAR MANHWA";
+  $("#mFields").disabled = !ed;
+  $("#searchBox").classList.toggle("hidden", !ed);
+  $("#mSave").classList.toggle("hidden", !ed);
+  $("#mDelete").classList.toggle("hidden", !m || !ed);
+  $("#mCancel").textContent = ed ? "CANCELAR" : "FECHAR";
+  $("#fTier").innerHTML = `<option value="">— Sem categoria —</option>` +
+    myTiers().map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("");
+  $("#fTitle").value = m?.title || "";
+  $("#fCover").value = m?.cover_url || "";
+  $("#fChapter").value = m?.chapter ?? 0;
+  $("#fTotal").value = m?.total_chapters ?? "";
+  $("#fStatus").value = m?.status || "lendo";
+  $("#fTier").value = m?.tier_id || "";
+  $("#fNotes").value = m?.notes || "";
+  $("#sTerm").value = m?.title || "";
+  $("#sResults").innerHTML = "";
+  setPreview(m?.cover_url);
+  $("#mDialog").showModal();
+}
+$("#fCover").oninput = (e) => setPreview(e.target.value.trim());
+
+$("#mForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!canEdit()) return;
+  const m = editing || { id: uid(), user_id: viewing };
+  m.title = $("#fTitle").value.trim();
+  m.cover_url = $("#fCover").value.trim() || null;
+  m.chapter = Number($("#fChapter").value) || 0;
+  m.total_chapters = $("#fTotal").value === "" ? null : Number($("#fTotal").value);
+  m.status = $("#fStatus").value;
+  m.tier_id = $("#fTier").value || null;
+  m.notes = $("#fNotes").value.trim() || null;
+  m.updated_at = new Date().toISOString();
+  if (!editing) data.manhwas.push(m);
+  await store.save("manhwas", m);
+  $("#mDialog").close();
+  render();
+});
+$("#mDelete").onclick = async () => {
+  if (!editing || !confirm(`Excluir "${editing.title}"?`)) return;
+  data.manhwas = data.manhwas.filter(x => x.id !== editing.id);
+  await store.remove("manhwas", editing.id);
+  $("#mDialog").close();
+  render();
+};
+
+/* Busca no AniList */
+async function searchAniList(term) {
+  const q = `query($s:String){Page(perPage:12){media(search:$s,type:MANGA){id title{romaji english} coverImage{large} chapters countryOfOrigin}}}`;
+  const r = await fetch("https://graphql.anilist.co", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ query: q, variables: { s: term } }),
+  });
+  const j = await r.json();
+  const list = j?.data?.Page?.media || [];
+  return list.sort((a, b) => (b.countryOfOrigin === "KR") - (a.countryOfOrigin === "KR"));
+}
+let lastResults = [];
+async function doSearch() {
+  const term = $("#sTerm").value.trim();
+  if (!term) return;
+  $("#sResults").innerHTML = `<span class="res">Buscando...</span>`;
+  try {
+    lastResults = await searchAniList(term);
+    $("#sResults").innerHTML = lastResults.length
+      ? lastResults.map((r, i) => `<div class="res" data-i="${i}"><img src="${esc(r.coverImage?.large)}" alt="">${esc(r.title.english || r.title.romaji)}${r.countryOfOrigin === "KR" ? " 🇰🇷" : ""}</div>`).join("")
+      : `<span class="res">Nada encontrado.</span>`;
+  } catch {
+    $("#sResults").innerHTML = `<span class="res">Não consegui buscar agora. Preencha manualmente.</span>`;
+  }
+}
+$("#sBtn").onclick = doSearch;
+$("#sTerm").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doSearch(); } });
+$("#sResults").addEventListener("click", (e) => {
+  const el = e.target.closest("[data-i]");
+  if (!el) return;
+  const r = lastResults[+el.dataset.i];
+  $("#fTitle").value = r.title.english || r.title.romaji;
+  $("#fCover").value = r.coverImage?.large || "";
+  if (r.chapters) $("#fTotal").value = r.chapters;
+  setPreview($("#fCover").value);
+  $("#sResults").innerHTML = "";
+});
+
+/* ---------------- Tier list ---------------- */
+let dragId = null;
+const board = $("#tierBoard");
+board.addEventListener("dragstart", (e) => { const t = e.target.closest(".thumb"); if (t && canEdit()) dragId = t.dataset.id; });
+board.addEventListener("dragover", (e) => {
+  const row = e.target.closest(".tier-row");
+  if (row && dragId) { e.preventDefault(); document.querySelectorAll(".tier-row.over").forEach(r => r.classList.remove("over")); row.classList.add("over"); }
+});
+board.addEventListener("dragleave", (e) => { const row = e.target.closest(".tier-row"); if (row && !row.contains(e.relatedTarget)) row.classList.remove("over"); });
+board.addEventListener("drop", async (e) => {
+  const row = e.target.closest(".tier-row");
+  if (!row || !dragId) return;
+  e.preventDefault();
+  const m = data.manhwas.find(x => x.id === dragId);
+  dragId = null;
+  m.tier_id = row.dataset.tier || null;
+  await store.save("manhwas", m);
+  render();
+});
+board.addEventListener("click", (e) => {
+  const ed = e.target.closest("[data-edit-tier]");
+  if (ed) return openTier(tierById(ed.dataset.editTier));
+  const th = e.target.closest(".thumb");
+  if (th) openManhwa(data.manhwas.find(x => x.id === th.dataset.id));
+});
+$("#addTierBtn").onclick = () => openTier(null);
+
+function openTier(t) {
+  editingTier = t;
+  const list = myTiers();
+  $("#tTitle").textContent = t ? "EDITAR CATEGORIA" : "NOVA CATEGORIA";
+  $("#tDelete").classList.toggle("hidden", !t);
+  $("#tName").value = t?.name || "";
+  $("#tColor").value = t?.color || PALETTE[list.length % PALETTE.length];
+  $("#tPos").value = t ? list.indexOf(t) + 1 : list.length + 1;
+  $("#tDialog").showModal();
+}
+$("#tForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!canEdit()) return;
+  const t = editingTier || { id: uid(), user_id: viewing, position: 0 };
+  t.name = $("#tName").value.trim();
+  t.color = $("#tColor").value;
+  const others = myTiers().filter(x => x.id !== t.id);
+  const pos = Math.max(0, Math.min(others.length, (Number($("#tPos").value) || 1) - 1));
+  others.splice(pos, 0, t);
+  if (!editingTier) data.tiers.push(t);
+  for (const [i, x] of others.entries()) {
+    if (x.position !== i || x === t) { x.position = i; await store.save("tiers", x); }
+  }
+  $("#tDialog").close();
+  render();
+});
+$("#tDelete").onclick = async () => {
+  const t = editingTier;
+  if (!t || !confirm(`Excluir a categoria "${t.name}"? Os manhwas dela vão para "Sem categoria".`)) return;
+  data.tiers = data.tiers.filter(x => x.id !== t.id);
+  data.manhwas.forEach(m => { if (m.tier_id === t.id) m.tier_id = null; });
+  await store.remove("tiers", t.id);
+  $("#tDialog").close();
+  render();
+};
+
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+
+/* ---------------- Login ---------------- */
+if (cloud) {
+  const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+  sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  $("#logoutBtn").classList.remove("hidden");
+  $("#logoutBtn").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+  $("#loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("#lErr").textContent = "";
+    let login = $("#lEmail").value.trim().toLowerCase();
+    if (!login.includes("@")) login += "@manhwas.app";   // "ybats" vira "ybats@manhwas.app"
+    const { error } = await sb.auth.signInWithPassword({ email: login, password: $("#lPass").value });
+    if (error) $("#lErr").textContent = "Usuário ou senha incorretos.";
+  });
+
+  let started = false;
+  const onSession = async (session) => {
+    if (session?.user && !started) {
+      started = true;
+      user = session.user;
+      $("#who").textContent = user.email;
+      try { await start(); } catch (err) { alert("Erro ao carregar dados: " + err.message + "\n\nVocê rodou o setup-v2.sql no Supabase?"); }
+    } else if (!session) {
+      $("#app").classList.add("hidden");
+      $("#login").classList.remove("hidden");
+    }
+  };
+  const { data: s } = await sb.auth.getSession();
+  await onSession(s.session);
+  sb.auth.onAuthStateChange((_ev, session) => onSession(session));
+} else {
+  start();
+}
+</script>
+</body>
+</html>
